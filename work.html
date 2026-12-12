@@ -28,32 +28,43 @@
 
         <div class="work-content-wrapper">
 
-          <!-- PROJECTS SECTION -->
+          <!-- PROJECTS SECTION (CAROUSEL) -->
           <section class="projects-section">
             <h1 class="section-title" style="text-align: center;">Projects so Far...</h1>
             <p class="section-subtitle" style="text-align: center; margin-bottom: 2rem;">A look at what I've been building and exploring.</p>
 
-            <div class="projects-grid">
-              <a href="https://s4nri0.github.io/im_outside_za_library/" target="_blank" class="project-card">
-                <div class="project-image">
-                  <img src="media/images/iotl.png" loading="lazy" decoding="async" alt="Project Preview">
+            <div class="project-carousel" id="projectCarousel">
+              <div class="project-carousel-viewport">
+                <div class="project-carousel-track">
+                  <div class="project-carousel-slide">
+                    <a href="https://s4nri0.github.io/im_outside_za_library/" target="_blank" rel="noopener" class="project-card">
+                      <div class="project-image">
+                        <img src="media/images/iotl.png" loading="lazy" decoding="async" alt="Ugly Website preview">
+                      </div>
+                      <div class="project-content">
+                        <h3>Ugly Website</h3>
+                        <p>Creative Coding, Fall, Project 1</p>
+                      </div>
+                    </a>
+                  </div>
+
+                  <div class="project-carousel-slide">
+                    <a href="https://s4nri0.github.io/skinprint/" target="_blank" rel="noopener" class="project-card">
+                      <div class="project-image">
+                        <img src="media/images/bg.png" loading="lazy" decoding="async" alt="SkinPrint preview">
+                      </div>
+                      <div class="project-content">
+                        <h3>SkinPrint</h3>
+                        <p>Creative Coding, Fall Final</p>
+                      </div>
+                    </a>
+                  </div>
                 </div>
-                <div class="project-content">
-                  <h3>Ugly Website</h3>
-                  <p>Creative Coding, Fall, Project 1</p>
-                </div>
-              </a>
-            </div>
-            <div class="projects-grid">
-              <a href="https://s4nri0.github.io/skinprint/" target="_blank" class="project-card">
-                <div class="project-image">
-                  <img src="media/images/bg.png" loading="lazy" decoding="async" alt="Project Preview">
-                </div>
-                <div class="project-content">
-                  <h3>SkinPrint</h3>
-                  <p>Creative Coding, Fall Final</p>
-                </div>
-              </a>
+              </div>
+
+              <button class="project-carousel-btn project-carousel-prev" aria-label="Previous project">‹</button>
+              <button class="project-carousel-btn project-carousel-next" aria-label="Next project">›</button>
+              <div class="project-carousel-dots" aria-label="Project slides"></div>
             </div>
           </section>
 
@@ -174,5 +185,57 @@
     </main>
 
     <script src="portfolio.js"></script>
+
+    <!-- Project Carousel Logic (self-contained, scoped to #projectCarousel) -->
+    <script>
+      (function () {
+        const carousel = document.getElementById('projectCarousel');
+        if (!carousel) return;
+
+        const track = carousel.querySelector('.project-carousel-track');
+        const slides = carousel.querySelectorAll('.project-carousel-slide');
+        const prevBtn = carousel.querySelector('.project-carousel-prev');
+        const nextBtn = carousel.querySelector('.project-carousel-next');
+        const dotsContainer = carousel.querySelector('.project-carousel-dots');
+        const total = slides.length;
+        let index = 0;
+
+        // Build pagination dots
+        const dots = [];
+        for (let i = 0; i < total; i++) {
+          const dot = document.createElement('button');
+          dot.className = 'project-carousel-dot' + (i === 0 ? ' active' : '');
+          dot.setAttribute('aria-label', 'Go to project ' + (i + 1));
+          dot.addEventListener('click', function () { goTo(i); });
+          dotsContainer.appendChild(dot);
+          dots.push(dot);
+        }
+
+        function goTo(i) {
+          index = (i + total) % total;
+          track.style.transform = 'translateX(-' + (index * 100) + '%)';
+          dots.forEach(function (d, di) {
+            d.classList.toggle('active', di === index);
+          });
+        }
+
+        prevBtn.addEventListener('click', function () { goTo(index - 1); });
+        nextBtn.addEventListener('click', function () { goTo(index + 1); });
+
+        // Hide nav if only one slide
+        if (total <= 1) {
+          prevBtn.style.display = 'none';
+          nextBtn.style.display = 'none';
+          dotsContainer.style.display = 'none';
+        }
+
+        // Keyboard arrows
+        carousel.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowLeft') goTo(index - 1);
+          if (e.key === 'ArrowRight') goTo(index + 1);
+        });
+        carousel.setAttribute('tabindex', '0');
+      })();
+    </script>
   </body>
 </html>
